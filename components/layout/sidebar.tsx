@@ -11,6 +11,7 @@ import {
   Settings,
   LogOut,
   Zap,
+  Plus,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -47,18 +48,21 @@ export function Sidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="fixed left-0 top-0 z-40 h-screen w-64 border-r border-border bg-card">
-      <div className="flex h-full flex-col px-4 py-6">
-        {/* Logo */}
-        <div className="flex items-center gap-2 px-2 pb-8">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <Zap className="h-5 w-5" />
-          </div>
-          <span className="text-lg font-bold tracking-tight">PostMaker AI</span>
-        </div>
-
+    <aside className="w-64 border-r bg-background/50 hidden md:block">
+      <div className="flex h-full flex-col px-3 py-4">
         {/* Navigation */}
         <nav className="flex-1 space-y-1">
+          <div className="px-3 mb-2">
+            <Button
+              className="w-full justify-start gap-2 rounded-full h-12 text-base shadow-md hover:shadow-lg transition-all"
+              size="lg"
+            >
+              <div className="bg-white/20 p-1 rounded-full">
+                <Plus className="h-5 w-5" />
+              </div>
+              Create New
+            </Button>
+          </div>
           {sidebarItems.map((item) => {
             const isActive = pathname === item.href;
             return (
@@ -66,13 +70,15 @@ export function Sidebar() {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all hover:bg-accent hover:text-accent-foreground",
+                  "flex items-center gap-4 rounded-r-full px-4 py-3 text-sm font-medium transition-colors mr-2",
                   isActive
-                    ? "bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground shadow-sm"
-                    : "text-muted-foreground"
+                    ? "bg-primary/10 text-primary" // Google style active
+                    : "text-muted-foreground hover:bg-secondary/50 hover:text-foreground"
                 )}
               >
-                <item.icon className="h-4 w-4" />
+                <item.icon
+                  className={cn("h-5 w-5", isActive ? "fill-current" : "")}
+                />
                 {item.title}
               </Link>
             );

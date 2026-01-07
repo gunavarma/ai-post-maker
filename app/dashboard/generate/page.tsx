@@ -3,48 +3,56 @@
 import { useState } from "react";
 import {
   Check,
-  ChevronRight,
   Facebook,
   Instagram,
   Linkedin,
   Loader2,
   Wand2,
+  Image as ImageIcon,
+  ThumbsUp,
+  MessageCircle,
+  Share2,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardFooter,
   CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
+import {
+  generatePostsAction,
+  savePostAction,
+} from "@/app/dashboard/generate/actions";
+import { toast } from "sonner"; // Assuming sonner or use basic alert
 
 const platforms = [
-  { id: "linkedin", name: "LinkedIn", icon: Linkedin, color: "bg-[#0077b5]" },
-  { id: "facebook", name: "Facebook", icon: Facebook, color: "bg-[#1877f2]" },
+  { id: "linkedin", name: "LinkedIn", icon: Linkedin, color: "text-[#0077b5]" },
+  { id: "facebook", name: "Facebook", icon: Facebook, color: "text-[#1877f2]" },
   {
     id: "instagram",
     name: "Instagram",
     icon: Instagram,
-    color: "bg-gradient-to-tr from-[#f09433] to-[#bc1888]",
+    color: "text-[#E1306C]",
   },
 ];
 
 export default function GeneratePage() {
-  const [step, setStep] = useState(1);
-  const [selectedPlatforms, setSelectedPlatforms] = useState<string[]>([]);
+  const [step, setStep] = useState(1); // 1 = Input, 2 = Review
+  const [selectedPlatforms, setSelectedPlatforms] = useState<string[]>([
+    "linkedin",
+  ]);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [topic, setTopic] = useState("");
+  const [tone, setTone] = useState("Professional");
+
   const [generatedContent, setGeneratedContent] = useState<
     Record<string, string>
   >({});
+  const [savingState, setSavingState] = useState<Record<string, boolean>>({});
 
   const togglePlatform = (id: string) => {
     setSelectedPlatforms((prev) =>
@@ -52,317 +60,262 @@ export default function GeneratePage() {
     );
   };
 
-  const handleGenerate = () => {
+  const handleGenerate = async () => {
+    if (!topic) return;
     setIsGenerating(true);
-    // Simulate API call
-    setTimeout(() => {
-      setGeneratedContent({
-        linkedin:
-          "🚀 Exciting news! We're launching our new AI-powered post maker today. It's designed to streamline your social media workflow. Check it out! #SaaS #AI #Productivity",
-        facebook:
-          "We're launching our new AI-powered post maker today! 🚀 Streamline your social media workflow and save time. Try it out now!",
-        instagram:
-          "Exciting news! ✨ We're launching our new AI-powered post maker today. \n\nStreamline your social media workflow and save time. ⏱️\n\nLink in bio! 🔗\n\n#SaaS #AI #Productivity #SocialMediaManager",
-      });
+
+    try {
+      const results = await generatePostsAction(topic, tone, selectedPlatforms);
+      setGeneratedContent(results);
+      setStep(2);
+    } catch (e) {
+      console.error(e);
+      // Toast error here ideally
+    } finally {
       setIsGenerating(false);
-      setStep(3);
-    }, 1500);
+    }
+  };
+
+  const handleSave = async (platformId: string) => {
+    const content = generatedContent[platformId];
+    if (!content) return;
+
+    setSavingState((prev) => ({ ...prev, [platformId]: true }));
+    try {
+      await savePostAction(content, platformId);
+      // Show success
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setSavingState((prev) => ({ ...prev, [platformId]: false }));
+    }
   };
 
   return (
-    <div className="max-w-5xl mx-auto space-y-8 pb-12">
-      <div className="flex flex-col space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight">Generate Post</h1>
-        <p className="text-muted-foreground">
-          Creates content optimized for each platform in seconds.
+    <div className="mx-auto max-w-3xl space-y-8 pb-12">
+      {/* Header */}
+      <div className="text-center space-y-2 py-8">
+        <h1 className="text-4xl font-normal tracking-tight text-foreground">
+          {step === 1 ? "Start a new post" : "Review your drafts"}
+        </h1>
+        <p className="text-lg text-muted-foreground font-light max-w-lg mx-auto">
+          {step === 1
+            ? "Select your channels and tell us what you want to say."
+            : "We've generated drafts for each selected platform. Edit, schedule, or post."}
         </p>
       </div>
 
-      {/* Progress Steps */}
-      <div className="flex items-center space-x-4 text-sm text-muted-foreground">
-        <div
-          className={cn(
-            "flex items-center gap-2",
-            step >= 1 && "text-primary font-medium"
-          )}
-        >
-          <div
-            className={cn(
-              "flex h-6 w-6 items-center justify-center rounded-full border text-xs",
-              step >= 1
-                ? "border-primary bg-primary text-primary-foreground"
-                : "border-muted-foreground"
-            )}
-          >
-            1
-          </div>
-          Select Platforms
-        </div>
-        <ChevronRight className="h-4 w-4" />
-        <div
-          className={cn(
-            "flex items-center gap-2",
-            step >= 2 && "text-primary font-medium"
-          )}
-        >
-          <div
-            className={cn(
-              "flex h-6 w-6 items-center justify-center rounded-full border text-xs",
-              step >= 2
-                ? "border-primary bg-primary text-primary-foreground"
-                : "border-muted-foreground"
-            )}
-          >
-            2
-          </div>
-          Topic & Settings
-        </div>
-        <ChevronRight className="h-4 w-4" />
-        <div
-          className={cn(
-            "flex items-center gap-2",
-            step >= 3 && "text-primary font-medium"
-          )}
-        >
-          <div
-            className={cn(
-              "flex h-6 w-6 items-center justify-center rounded-full border text-xs",
-              step >= 3
-                ? "border-primary bg-primary text-primary-foreground"
-                : "border-muted-foreground"
-            )}
-          >
-            3
-          </div>
-          Review & Post
-        </div>
-      </div>
-
-      <div className="grid gap-6 md:grid-cols-3">
-        {/* Left Column: Controls */}
-        <div className="md:col-span-2 space-y-6">
-          {step === 1 && (
-            <Card>
-              <CardHeader>
-                <CardTitle>Select Platforms</CardTitle>
-                <CardDescription>
-                  Choose where you want to post this content.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="grid gap-4 sm:grid-cols-3">
-                {platforms.map((platform) => (
-                  <div
-                    key={platform.id}
-                    onClick={() => togglePlatform(platform.id)}
-                    className={cn(
-                      "cursor-pointer rounded-xl border-2 p-4 transition-all hover:border-primary/50 hover:bg-muted/50",
-                      selectedPlatforms.includes(platform.id)
-                        ? "border-primary bg-primary/5"
-                        : "border-transparent bg-muted/50"
-                    )}
-                  >
-                    <div className="flex flex-col items-center gap-3 text-center">
-                      <div
-                        className={cn(
-                          "p-3 rounded-full text-white",
-                          platform.color
-                        )}
-                      >
-                        <platform.icon className="h-6 w-6" />
-                      </div>
-                      <span className="font-medium">{platform.name}</span>
-                      {selectedPlatforms.includes(platform.id) && (
-                        <Badge variant="secondary" className="mt-1">
-                          Selected
-                        </Badge>
+      {step === 1 && (
+        <Card className="border-none shadow-[0_1px_3px_rgba(0,0,0,0.1)] p-6 md:p-10">
+          <CardContent className="space-y-8 p-0">
+            {/* Platform Selection */}
+            <div className="space-y-4">
+              <label className="text-base font-medium text-foreground">
+                Where are we posting?
+              </label>
+              <div className="flex flex-wrap gap-3">
+                {platforms.map((platform) => {
+                  const isSelected = selectedPlatforms.includes(platform.id);
+                  return (
+                    <div
+                      key={platform.id}
+                      onClick={() => togglePlatform(platform.id)}
+                      className={cn(
+                        "cursor-pointer flex items-center gap-2 rounded-full border px-4 py-2 transition-all hover:bg-secondary",
+                        isSelected
+                          ? "border-primary/50 bg-primary/5 text-primary"
+                          : "border-border bg-background text-muted-foreground"
                       )}
+                    >
+                      <platform.icon
+                        className={cn("h-5 w-5", isSelected && "fill-current")}
+                      />
+                      <span className="font-medium">{platform.name}</span>
+                      {isSelected && <Check className="h-4 w-4 ml-1" />}
                     </div>
-                  </div>
-                ))}
-              </CardContent>
-              <CardFooter>
-                <Button
-                  className="w-full"
-                  disabled={selectedPlatforms.length === 0}
-                  onClick={() => setStep(2)}
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Topic Input */}
+            <div className="space-y-4">
+              <label className="text-base font-medium text-foreground">
+                What's the topic?
+              </label>
+              <Textarea
+                placeholder="e.g. Discussing the future of remote work and how our tools help..."
+                className="min-h-[150px] text-lg p-4 resize-none shadow-sm focus-visible:ring-offset-2"
+                value={topic}
+                onChange={(e) => setTopic(e.target.value)}
+              />
+            </div>
+
+            {/* Settings Row */}
+            <div className="grid sm:grid-cols-2 gap-6">
+              <div className="space-y-3">
+                <label className="text-sm font-medium text-muted-foreground">
+                  Tone of voice
+                </label>
+                <select
+                  value={tone}
+                  onChange={(e) => setTone(e.target.value)}
+                  className="h-12 w-full rounded-xl border border-input bg-background px-4 text-base focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all"
                 >
-                  Next Step
-                  <ChevronRight className="ml-2 h-4 w-4" />
-                </Button>
-              </CardFooter>
-            </Card>
-          )}
+                  <option>Professional</option>
+                  <option>Friendly & Casual</option>
+                  <option>Excited</option>
+                  <option>Thought Leadership</option>
+                </select>
+              </div>
+              <div className="space-y-3">
+                <label className="text-sm font-medium text-muted-foreground">
+                  Campaign Goal
+                </label>
+                <select className="h-12 w-full rounded-xl border border-input bg-background px-4 text-base focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all">
+                  <option>Engagement (Comments)</option>
+                  <option>Traffic (Clicks)</option>
+                  <option>Awareness (Reach)</option>
+                </select>
+              </div>
+            </div>
 
-          {step === 2 && (
-            <Card>
-              <CardHeader>
-                <CardTitle>Content Details</CardTitle>
-                <CardDescription>
-                  What should this post be about?
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">Topic or URL</label>
-                  <Input placeholder="e.g. New feature launch for our dashboard..." />
-                </div>
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">Tone</label>
-                    <select className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
-                      <option>Professional</option>
-                      <option>Casual</option>
-                      <option>Excited</option>
-                      <option>Witty</option>
-                    </select>
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">Goal</label>
-                    <select className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
-                      <option>Engagement</option>
-                      <option>Clicks</option>
-                      <option>Awareness</option>
-                    </select>
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">
-                    Additional Instructions (Optional)
-                  </label>
-                  <Textarea placeholder="Mention 50% off discount..." />
-                </div>
-              </CardContent>
-              <CardFooter className="flex justify-between">
-                <Button variant="ghost" onClick={() => setStep(1)}>
-                  Back
-                </Button>
-                <Button onClick={handleGenerate} disabled={isGenerating}>
-                  {isGenerating ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Generating...
-                    </>
-                  ) : (
-                    <>
-                      <Wand2 className="mr-2 h-4 w-4" />
-                      Generate Content
-                    </>
-                  )}
-                </Button>
-              </CardFooter>
-            </Card>
-          )}
+            <div className="pt-6">
+              <Button
+                size="lg"
+                className="w-full h-14 text-lg font-medium shadow-md hover:shadow-lg transition-all rounded-full"
+                onClick={handleGenerate}
+                disabled={
+                  isGenerating || !topic || selectedPlatforms.length === 0
+                }
+              >
+                {isGenerating ? (
+                  <>
+                    <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                    Generating Magic...
+                  </>
+                ) : (
+                  <>
+                    <Wand2 className="mr-2 h-5 w-5" />
+                    Generate Drafts
+                  </>
+                )}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
-          {step === 3 && (
-            <div className="space-y-6">
-              <Tabs defaultValue={selectedPlatforms[0]} className="w-full">
-                <TabsList className="w-full justify-start">
-                  {selectedPlatforms.map((p) => {
-                    const platform = platforms.find((pl) => pl.id === p);
-                    return (
-                      <TabsTrigger
-                        key={p}
-                        value={p}
-                        className="flex-1 sm:flex-none"
+      {step === 2 && (
+        <div className="space-y-8">
+          {/* Drafts List */}
+          <div className="grid gap-8">
+            {selectedPlatforms.map((p) => {
+              const platform = platforms.find((pl) => pl.id === p);
+              if (!platform) return null;
+              const isSaving = savingState[p];
+
+              return (
+                <Card
+                  key={p}
+                  className="overflow-hidden border-none shadow-sm hover:shadow-md transition-shadow"
+                >
+                  <CardHeader className="bg-secondary/30 px-6 py-4 flex flex-row items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <platform.icon
+                        className={cn("h-5 w-5", platform.color)}
+                      />
+                      <span className="font-semibold text-foreground">
+                        {platform.name} Preview
+                      </span>
+                    </div>
+                    <div className="flex gap-2">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setStep(1)}
+                        className="h-8"
                       >
-                        {platform?.icon && (
-                          <platform.icon className="mr-2 h-4 w-4" />
-                        )}
-                        {platform?.name}
-                      </TabsTrigger>
-                    );
-                  })}
-                </TabsList>
-                {selectedPlatforms.map((p) => (
-                  <TabsContent key={p} value={p} className="mt-4">
-                    <Card>
-                      <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                          Edit {platforms.find((pl) => pl.id === p)?.name} Post
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent className="space-y-4">
-                        <Textarea
-                          className="min-h-[200px] text-base"
-                          value={generatedContent[p]}
-                          onChange={(e) =>
-                            setGeneratedContent((prev) => ({
-                              ...prev,
-                              [p]: e.target.value,
-                            }))
-                          }
-                        />
-                        <div className="flex items-center justify-between text-xs text-muted-foreground">
-                          <span>
-                            {generatedContent[p]?.length || 0} characters
+                        Regenerate
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        className="h-8 rounded-full"
+                      >
+                        Edit
+                      </Button>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="p-6">
+                    {/* Fake Social Media Post UI */}
+                    <div className="flex items-start gap-4 max-w-xl mx-auto">
+                      <div className="h-12 w-12 rounded-full bg-slate-200 flex-shrink-0" />
+                      <div className="flex-1 space-y-3">
+                        <div className="flex flex-col">
+                          <span className="font-semibold text-foreground">
+                            Your Brand Name
                           </span>
-                          <div className="flex gap-2">
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => handleGenerate()}
-                            >
-                              <Wand2 className="mr-2 h-3 w-3" />
-                              Regenerate
-                            </Button>
+                          <span className="text-xs text-muted-foreground">
+                            Just now • 🌐
+                          </span>
+                        </div>
+                        <p className="text-base text-foreground whitespace-pre-wrap leading-relaxed">
+                          {generatedContent[p]}
+                        </p>
+                        {/* Fake Image Placeholder */}
+                        <div className="h-64 w-full bg-slate-100 rounded-lg flex items-center justify-center text-muted-foreground border border-dashed border-slate-300">
+                          <div className="flex flex-col items-center gap-2">
+                            <ImageIcon className="h-8 w-8 opacity-20" />
+                            <span className="text-sm">Image Placeholder</span>
                           </div>
                         </div>
-                      </CardContent>
-                      <CardFooter className="flex justify-between border-t bg-muted/50 px-6 py-4">
-                        <Button variant="ghost" onClick={() => setStep(2)}>
-                          Back
-                        </Button>
-                        <div className="flex gap-2">
-                          <Button variant="outline">Schedule</Button>
-                          <Button>Post Now</Button>
+                        {/* Fake Social Actions */}
+                        <div className="flex items-center justify-between pt-2 text-muted-foreground">
+                          <div className="flex gap-6">
+                            <ThumbsUp className="h-5 w-5 cursor-pointer hover:text-blue-500" />
+                            <MessageCircle className="h-5 w-5 cursor-pointer hover:text-blue-500" />
+                            <Share2 className="h-5 w-5 cursor-pointer hover:text-blue-500" />
+                          </div>
                         </div>
-                      </CardFooter>
-                    </Card>
-                  </TabsContent>
-                ))}
-              </Tabs>
-            </div>
-          )}
-        </div>
-
-        {/* Right Column: Preview / Helper */}
-        <div className="hidden md:block space-y-6">
-          <Card className="bg-muted/50">
-            <CardHeader>
-              <CardTitle className="text-sm font-medium">Preview</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {step < 3 ? (
-                <div className="flex flex-col items-center justify-center py-12 text-center text-muted-foreground">
-                  <Wand2 className="mb-4 h-12 w-12 opacity-20" />
-                  <p>Content preview will appear here after generation.</p>
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  <div className="rounded-lg border bg-card p-4 shadow-sm">
-                    <div className="flex items-center gap-3 mb-3">
-                      <div className="h-10 w-10 rounded-full bg-gray-200" />
-                      <div>
-                        <div className="h-4 w-24 rounded bg-gray-200 mb-1" />
-                        <div className="h-3 w-16 rounded bg-gray-100" />
                       </div>
                     </div>
-                    <div className="space-y-2">
-                      <div className="h-4 w-full rounded bg-gray-100" />
-                      <div className="h-4 w-[90%] rounded bg-gray-100" />
-                      <div className="h-4 w-[60%] rounded bg-gray-100" />
-                    </div>
-                    <div className="mt-4 h-48 w-full rounded bg-gray-100" />
-                  </div>
-                  <p className="text-xs text-center text-muted-foreground">
-                    Generic Preview Mode
-                  </p>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+                  </CardContent>
+                  <CardFooter className="bg-secondary/10 px-6 py-4 flex justify-between">
+                    <p className="text-sm text-muted-foreground">
+                      Scheduled for:{" "}
+                      <span className="font-medium text-foreground">
+                        Draft (Unscheduled)
+                      </span>
+                    </p>
+                    <Button
+                      className="rounded-full px-6"
+                      onClick={() => handleSave(p)}
+                      disabled={isSaving}
+                    >
+                      {isSaving ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        "Save Draft"
+                      )}
+                    </Button>
+                  </CardFooter>
+                </Card>
+              );
+            })}
+          </div>
+
+          <div className="flex justify-center pt-8 pb-20">
+            <Button
+              variant="outline"
+              onClick={() => setStep(1)}
+              className="rounded-full px-8 h-12"
+            >
+              Start Over
+            </Button>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

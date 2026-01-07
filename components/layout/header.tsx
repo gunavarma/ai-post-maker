@@ -2,34 +2,47 @@
 
 import { Bell, Search, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { UserButton } from "@clerk/nextjs";
 
 export function Header() {
   return (
-    <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b border-border bg-background/80 px-6 backdrop-blur-sm">
+    <header className="sticky top-0 z-50 flex h-16 w-full items-center justify-between border-b bg-background px-4 md:px-6">
       <div className="flex items-center gap-4">
-        {/* Breadcrumb or Search could go here */}
-        <div className="relative">
-          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+        {/* Logo Section */}
+        <div className="flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm">
+            <div className="font-bold text-lg">P</div> {/* Simple Logo Mark */}
+          </div>
+          <span className="text-xl font-medium tracking-tight text-foreground hidden md:inline-block">
+            PostMaker
+          </span>
+        </div>
+      </div>
+
+      {/* Center Search (Google Style) */}
+      <div className="flex-1 max-w-2xl mx-4 hidden md:block">
+        <div className="relative group">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
           <input
             type="text"
-            placeholder="Search..."
-            className="h-9 rounded-full border border-input bg-background pl-9 pr-4 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            placeholder="Search posts, accounts, or settings..."
+            className="h-12 w-full rounded-full border-none bg-secondary/50 px-11 text-base shadow-none outline-none ring-0 placeholder:text-muted-foreground focus:bg-background focus:ring-2 focus:ring-primary/20 focus:shadow-sm transition-all"
           />
         </div>
       </div>
 
-      <div className="flex items-center gap-3">
-        <Button variant="ghost" size="icon" className="text-muted-foreground">
+      <div className="flex items-center gap-2 md:gap-4">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="text-muted-foreground hover:bg-secondary rounded-full h-10 w-10"
+        >
           <Bell className="h-5 w-5" />
         </Button>
-        <div className="flex items-center gap-2 pl-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 ring-2 ring-transparent transition-all hover:ring-primary/20">
-            <User className="h-4 w-4 text-primary" />
-          </div>
-          <div className="hidden flex-col md:flex">
-            <span className="text-sm font-medium leading-none">John Doe</span>
-            <span className="text-xs text-muted-foreground">Pro Plan</span>
-          </div>
+
+        {/* Profile */}
+        <div className="flex items-center gap-3 pl-2">
+          <UserButton afterSignOutUrl="/" />
         </div>
       </div>
     </header>

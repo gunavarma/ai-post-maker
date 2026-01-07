@@ -12,6 +12,9 @@ import {
   TrendingUp,
   User,
   Users,
+  Plus,
+  CalendarDays,
+  Twitter,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -23,205 +26,191 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { cn } from "@/lib/utils";
 
 export default function DashboardPage() {
   return (
-    <div className="space-y-8">
-      {/* Welcome Section */}
-      <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
-          <p className="text-muted-foreground">
-            Welcome back! Here's what's happening today.
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Link href="/dashboard/generate">
-            <Button>
-              <PenTool className="mr-2 h-4 w-4" />
-              Create New Post
+    <div className="space-y-10">
+      {/* Google-style Friendly Greeting */}
+      <div className="flex flex-col gap-2">
+        <h1 className="text-4xl font-normal tracking-tight text-foreground md:text-5xl">
+          Good morning, John
+        </h1>
+        <p className="text-xl text-muted-foreground font-light">
+          Here's what's happening with your content today.
+        </p>
+      </div>
+
+      {/* Stats - Flat and Clean */}
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+        {[
+          {
+            label: "Total Posts",
+            value: "1,248",
+            change: "+12%",
+            icon: PenTool,
+            color: "text-blue-600",
+          },
+          {
+            label: "Scheduled",
+            value: "8",
+            change: "Next: 2PM",
+            icon: CalendarDays,
+            color: "text-orange-500",
+          },
+          {
+            label: "Engagement",
+            value: "24.5k",
+            change: "+5.2%",
+            icon: TrendingUp,
+            color: "text-green-600",
+          },
+          {
+            label: "Active Accounts",
+            value: "4",
+            change: "All synced",
+            icon: Users,
+            color: "text-purple-600",
+          },
+        ].map((stat, i) => (
+          <Card
+            key={i}
+            className="border-none shadow-[0_1px_3px_rgba(0,0,0,0.08)] hover:shadow-[0_4px_12px_rgba(0,0,0,0.1)] transition-all cursor-pointer"
+          >
+            <CardContent className="p-6 flex items-start justify-between">
+              <div>
+                <p className="text-sm font-medium text-muted-foreground">
+                  {stat.label}
+                </p>
+                <h3 className="mt-2 text-3xl font-normal text-foreground">
+                  {stat.value}
+                </h3>
+                <p className="mt-1 text-sm font-medium text-muted-foreground">
+                  {stat.change.startsWith("+") ? (
+                    <span className="text-green-600">{stat.change}</span>
+                  ) : (
+                    stat.change
+                  )}
+                </p>
+              </div>
+              <div
+                className={cn("p-3 rounded-full bg-secondary/50", stat.color)}
+              >
+                <stat.icon className="h-6 w-6" />
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      <div className="grid gap-8 md:grid-cols-7">
+        {/* Today's Schedule - Timeline feel */}
+        <div className="col-span-4 space-y-6">
+          <div className="flex items-center justify-between">
+            <h2 className="text-2xl font-normal text-foreground">
+              Today's Schedule
+            </h2>
+            <Button
+              variant="ghost"
+              className="text-primary hover:bg-primary/5 rounded-full px-4"
+            >
+              View Calendar
             </Button>
-          </Link>
-        </div>
-      </div>
+          </div>
 
-      {/* Stats Overview */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Posts</CardTitle>
-            <TrendingUp className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">128</div>
-            <p className="text-xs text-muted-foreground">
-              +14% from last month
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Scheduled</CardTitle>
-            <Calendar className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">12</div>
-            <p className="text-xs text-muted-foreground">
-              Posts upcoming this week
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              Active Accounts
-            </CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">3</div>
-            <p className="text-xs text-muted-foreground">Across 3 platforms</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Engagement</CardTitle>
-            <CheckCircle2 className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">24.5k</div>
-            <p className="text-xs text-muted-foreground">+5% increase</p>
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-        {/* Recent Activity / Today's Schedule */}
-        <Card className="col-span-4">
-          <CardHeader>
-            <CardTitle>Today's Schedule</CardTitle>
-            <CardDescription>
-              You have 3 posts scheduled for today.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-6">
+          <Card className="border-none shadow-sm">
+            <CardContent className="p-0">
               {[
                 {
-                  platform: "Linkedin",
-                  icon: Linkedin,
                   time: "10:00 AM",
-                  content:
-                    "Excited to announce our new feature launch! 🚀 #SaaS #Tech",
-                  status: "Posted",
-                  variant: "secondary",
+                  platform: "LinkedIn",
+                  content: "AI trends in 2024...",
+                  status: "Published",
                 },
                 {
-                  platform: "Twitter / X",
-                  icon: User, // Using User as generic for now or custom path
                   time: "02:00 PM",
-                  content: "Join us for a live demo tomorrow. Link in bio.",
+                  platform: "Twitter / X",
+                  content: "Join our webinar...",
                   status: "Scheduled",
-                  variant: "outline",
                 },
                 {
+                  time: "04:30 PM",
                   platform: "Instagram",
-                  icon: Instagram,
-                  time: "05:30 PM",
-                  content: "Behind the scenes at our office retreat.",
-                  status: "Pending Approval",
-                  variant: "destructive", // Just for visual distinction
+                  content: "Behind the scenes...",
+                  status: "Drafting",
                 },
-              ].map((item, i) => (
+              ].map((post, i) => (
                 <div
                   key={i}
-                  className="flex items-center justify-between space-x-4 rounded-lg border p-4 transition-all hover:bg-muted/50"
+                  className="flex items-center gap-4 p-6 border-b border-border/40 last:border-0 hover:bg-slate-50 transition-colors cursor-pointer"
                 >
-                  <div className="flex items-center space-x-4">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted">
-                      <item.icon className="h-5 w-5 text-muted-foreground" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium leading-none">
-                        {item.platform}
-                      </p>
-                      <p className="text-sm text-muted-foreground">
-                        {item.time}
-                      </p>
-                    </div>
+                  <div className="w-20 text-sm font-medium text-muted-foreground">
+                    {post.time}
                   </div>
-                  <div className="hidden sm:block">
-                    <p className="max-w-[200px] truncate text-sm text-muted-foreground">
-                      {item.content}
+                  <div className="h-10 w-1 bg-primary/20 rounded-full" />
+                  <div className="flex-1">
+                    <h4 className="font-medium text-foreground">
+                      {post.platform}
+                    </h4>
+                    <p className="text-sm text-muted-foreground truncate max-w-[200px] md:max-w-xs">
+                      {post.content}
                     </p>
                   </div>
                   <Badge
-                    variant={item.status === "Posted" ? "default" : "secondary"}
+                    variant="secondary"
+                    className="rounded-full font-normal px-3 bg-secondary text-secondary-foreground"
                   >
-                    {item.status}
+                    {post.status}
                   </Badge>
                 </div>
               ))}
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        </div>
 
-        {/* Connected Accounts Quick View */}
-        <Card className="col-span-3">
-          <CardHeader>
-            <CardTitle>Connected Accounts</CardTitle>
-            <CardDescription>
-              Manage your social media connections.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-4">
-                <div className="rounded-full bg-[#0077b5] p-2 text-white">
-                  <Linkedin className="h-4 w-4" />
-                </div>
-                <div>
-                  <p className="text-sm font-medium leading-none">LinkedIn</p>
-                  <p className="text-sm text-muted-foreground">
-                    Connected as Company
-                  </p>
-                </div>
+        {/* Quick Actions / Connected Accounts */}
+        <div className="col-span-3 space-y-6">
+          <h2 className="text-2xl font-normal text-foreground">
+            Quick Actions
+          </h2>
+          <div className="grid gap-4">
+            <Button
+              size="lg"
+              className="w-full justify-start h-16 text-lg font-normal bg-white hover:bg-slate-50 text-foreground border border-border shadow-sm hover:shadow-md transition-all group"
+            >
+              <div className="bg-blue-50 text-blue-600 p-2 rounded-full mr-4 group-hover:bg-blue-100 transition-colors">
+                <PenTool className="h-6 w-6" />
               </div>
-              <div className="h-2 w-2 rounded-full bg-green-500" />
-            </div>
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-4">
-                <div className="rounded-full bg-[#1877f2] p-2 text-white">
-                  <Facebook className="h-4 w-4" />
-                </div>
-                <div>
-                  <p className="text-sm font-medium leading-none">Facebook</p>
-                  <p className="text-sm text-muted-foreground">
-                    Connected as Page
-                  </p>
-                </div>
+              Generate New Post
+            </Button>
+            <Button
+              size="lg"
+              className="w-full justify-start h-16 text-lg font-normal bg-white hover:bg-slate-50 text-foreground border border-border shadow-sm hover:shadow-md transition-all group"
+            >
+              <div className="bg-purple-50 text-purple-600 p-2 rounded-full mr-4 group-hover:bg-purple-100 transition-colors">
+                <CalendarDays className="h-6 w-6" />
               </div>
-              <div className="h-2 w-2 rounded-full bg-green-500" />
-            </div>
-            <div className="flex items-center justify-between opacity-50">
-              <div className="flex items-center space-x-4">
-                <div className="rounded-full bg-gradient-to-tr from-[#f09433] to-[#bc1888] p-2 text-white">
-                  <Instagram className="h-4 w-4" />
+              Check Schedule
+            </Button>
+          </div>
+
+          <div className="mt-8 pt-8 border-t border-border/40">
+            <h3 className="text-lg font-normal mb-4">Connected Accounts</h3>
+            <div className="flex gap-2">
+              {[Linkedin, Twitter, Instagram, Facebook].map((Icon, i) => (
+                <div
+                  key={i}
+                  className="h-10 w-10 flex items-center justify-center rounded-full bg-white border border-border shadow-sm text-muted-foreground hover:text-primary hover:border-primary/30 transition-all cursor-pointer"
+                >
+                  <Icon className="h-5 w-5" />
                 </div>
-                <div>
-                  <p className="text-sm font-medium leading-none">Instagram</p>
-                  <p className="text-sm text-muted-foreground">Not Connected</p>
-                </div>
+              ))}
+              <div className="h-10 w-10 flex items-center justify-center rounded-full bg-secondary text-muted-foreground hover:bg-secondary/80 cursor-pointer">
+                <Plus className="h-5 w-5" />
               </div>
-              <Link href="/dashboard/accounts">
-                <Button variant="outline" size="sm">
-                  Connect
-                </Button>
-              </Link>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </div>
     </div>
   );
